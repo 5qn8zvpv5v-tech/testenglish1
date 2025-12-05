@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>無中英文單字互動表</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* 導覽列樣式 */
+        .nav-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            max-width: 800px;
+        }
+
+        .nav-btn {
+            background-color: #fff;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: #eaf6fd;
+        }
+
+        .nav-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+        }
+
+        /* 單字卡片容器 */
+        .word-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* 單字卡片樣式 */
+        .word-card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--accent-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .word-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .word-card:active {
+            transform: scale(0.98);
+        }
+
+        .en-word {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .zh-word {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .icon-speak {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            opacity: 0.7;
+        }
+
+        /* 提示文字 */
+        .instruction {
+            margin-top: 30px;
+            color: #95a5a6;
+            font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 修改處：更改標題並移除圖示 -->
+    <h1>無中英文單字互動表</h1>
+    
+    <div class="nav-container" id="navContainer">
+        <!-- Javascript 會自動產生按鈕 -->
+    </div>
+
+    <div class="word-grid" id="wordGrid">
+        <!-- Javascript 會自動產生單字卡 -->
+    </div>
+
+    <div class="instruction">點擊單字卡片即可聆聽發音 🔊</div>
+
+    <script>
+        // 資料來源
+        const vocabData = [
+            {
+                id: "114-11",
+                label: "114年 11月",
+                words: [
+                    { en: "history", zh: "歷史" },
+                    { en: "believe", zh: "相信" },
+                    { en: "society", zh: "社會" },
+                    { en: "event", zh: "事件" },
+                    { en: "site", zh: "遺址；地點" },
+                    { en: "pyramid", zh: "金字塔" },
+                    { en: "imagine", zh: "想像" },
+                    { en: "invention", zh: "發明" }
+                ]
+            },
+            {
+                id: "114-12",
+                label: "114年 12月",
+                words: [
+                    { en: "situation", zh: "情況" },
+                    { en: "vessel", zh: "水上交通工具" },
+                    { en: "inner", zh: "內在的" },
+                    { en: "strength", zh: "力量" },
+                    { en: "recruit", zh: "新兵" },
+                    { en: "trial", zh: "考驗" },
+                    { en: "pressure", zh: "壓力" },
+                    { en: "assignment", zh: "分配" }
+                ]
+            },
+            {
+                id: "115-01",
+                label: "115年 1月",
+                words: [
+                    { en: "nutritious", zh: "有營養的" },
+                    { en: "grain", zh: "穀物" },
+                    { en: "leisurely", zh: "悠閒的" },
+                    { en: "recipe", zh: "食譜" },
+                    { en: "creativity", zh: "創意" },
+                    { en: "vendor", zh: "小販" },
+                    { en: "generation", zh: "世代" },
+                    { en: "stall", zh: "攤位" }
+                ]
+            },
+            {
+                id: "115-02",
+                label: "115年 2月",
+                words: [
+                    { en: "comprehend", zh: "理解" },
+                    { en: "improve", zh: "改善" },
+                    { en: "biology", zh: "生物學" },
+                    { en: "substance", zh: "物質" },
+                    { en: "exploration", zh: "探索" },
+                    { en: "satellite", zh: "衛星" },
+                    { en: "telescope", zh: "望遠鏡" },
+                    { en: "tourism", zh: "觀光" }
+                ]
+            },
+            {
+                id: "115-03",
+                label: "115年 3月",
+                words: [
+                    { en: "drone", zh: "無人機" },
+                    { en: "cyber", zh: "網路的" },
+                    { en: "defense", zh: "防禦" },
+                    { en: "bunker", zh: "機堡、碉堡" },
+                    { en: "armed forces", zh: "武裝部隊" },
+                    { en: "commander", zh: "指揮官" },
+                    { en: "insufficient", zh: "不足的" },
+                    { en: "combat", zh: "戰鬥" }
+                ]
+            },
+            {
+                id: "115-04",
+                label: "115年 4月",
+                words: [
+                    { en: "fairness", zh: "公平；公正" },
+                    { en: "professional", zh: "專業人士" },
+                    { en: "bond", zh: "(情感上) 聯繫" },
+                    { en: "confidence", zh: "自信" },
+                    { en: "encourage", zh: "鼓勵" },
+                    { en: "emotional", zh: "情緒的" },
+                    { en: "control", zh: "控制；掌握" },
+                    { en: "patience", zh: "耐心" }
+                ]
+            },
+            {
+                id: "115-05",
+                label: "115年 5月",
+                words: [
+                    { en: "mental", zh: "心理的" },
+                    { en: "relaxing", zh: "令人放鬆的" },
+                    { en: "spend", zh: "花費" },
+                    { en: "protect", zh: "保護" },
+                    { en: "physical", zh: "身體的" },
+                    { en: "device", zh: "裝置；設備" },
+                    { en: "digital", zh: "數位的" },
+                    { en: "balanced", zh: "均衡的" }
+                ]
+            },
+            {
+                id: "115-06",
+                label: "115年 6月",
+                words: [
+                    { en: "country", zh: "國家" },
+                    { en: "sacrifice", zh: "犧牲" },
+                    { en: "veteran", zh: "退伍軍人" },
+                    { en: "rebuild", zh: "重建" },
+                    { en: "valuable", zh: "有價值的" },
+                    { en: "practical", zh: "實用的" },
+                    { en: "transition", zh: "過渡" },
+                    { en: "opportunity", zh: "機會" }
+                ]
+            },
+            {
+                id: "115-07",
+                label: "115年 7月",
+                words: [
+                    { en: "moment", zh: "時刻" },
+                    { en: "concentrate", zh: "集中" },
+                    { en: "achievement", zh: "成就" },
+                    { en: "gratitude", zh: "感激" },
+                    { en: "relationship", zh: "關係" },
+                    { en: "journal", zh: "日記" },
+                    { en: "perfect", zh: "完美的" },
+                    { en: "long-term", zh: "長期的" }
+                ]
+            }
+        ];
+
+        const navContainer = document.getElementById('navContainer');
+        const wordGrid = document.getElementById('wordGrid');
+
+        // 初始化頁面
+        function init() {
+            renderNav();
+            renderWords(0); // 預設顯示第一個月
+        }
+
+        // 渲染導覽按鈕
+        function renderNav() {
+            vocabData.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = `nav-btn ${index === 0 ? 'active' : ''}`;
+                btn.textContent = item.label;
+                btn.onclick = () => {
+                    // 切換 active 樣式
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    // 渲染該月份單字
+                    renderWords(index);
+                };
+                navContainer.appendChild(btn);
+            });
+        }
+
+        // 渲染單字卡片
+        function renderWords(index) {
+            wordGrid.innerHTML = ''; // 清空目前顯示
+            const currentMonth = vocabData[index];
+
+            currentMonth.words.forEach(word => {
+                const card = document.createElement('div');
+                card.className = 'word-card';
+                card.onclick = () => speak(word.en);
+
+                const textDiv = document.createElement('div');
+                textDiv.innerHTML = `
+                    <span class="en-word">${word.en}</span>
+                    <span class="zh-word">${word.zh}</span>
+                `;
+
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'icon-speak';
+                iconDiv.innerHTML = '🔊';
+
+                card.appendChild(textDiv);
+                card.appendChild(iconDiv);
+                wordGrid.appendChild(card);
+            });
+        }
+
+        // 語音合成功能 (Text-to-Speech)
+        function speak(text) {
+            // 取消目前正在播放的語音
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; // 設定為美式發音
+            utterance.rate = 0.9;     // 語速稍微放慢一點點
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 啟動
+        init();
+
+    </script>
+</body>
+</html>
